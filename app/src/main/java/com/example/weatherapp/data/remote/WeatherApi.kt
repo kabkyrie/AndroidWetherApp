@@ -9,7 +9,7 @@ interface WeatherApi {
     suspend fun getWeatherForecast(
         @Query("latitude") latitude: Double,
         @Query("longitude") longitude: Double,
-        @Query("daily") daily: String = "weathercode,temperature_2m_max,temperature_2m_min",
+        @Query("hourly") hourly: String = "temperature_2m,weathercode",
         @Query("timezone") timezone: String = "auto"
     ): WeatherResponseDto
 }

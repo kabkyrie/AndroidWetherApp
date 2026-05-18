@@ -5,16 +5,14 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class WeatherResponseDto(
-    val daily: DailyDto
+    val hourly: HourlyDto
 )
 
 @Serializable
-data class DailyDto(
+data class HourlyDto(
     val time: List<String>,
     @SerialName("weathercode")
     val weatherCode: List<Int>,
-    @SerialName("temperature_2m_max")
-    val temperature2mMax: List<Double>,
-    @SerialName("temperature_2m_min")
-    val temperature2mMin: List<Double>
+    @SerialName("temperature_2m")
+    val temperature2m: List<Double>
 )
