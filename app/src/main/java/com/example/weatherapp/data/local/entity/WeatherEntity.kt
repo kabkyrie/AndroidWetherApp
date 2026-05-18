@@ -9,6 +9,5 @@ data class WeatherEntity(
     val id: Int = 1,
     val time: List<String>,
     val weatherCode: List<Int>,
-    val temperature2mMax: List<Double>,
-    val temperature2mMin: List<Double>
+    val temperature2m: List<Double>
 )

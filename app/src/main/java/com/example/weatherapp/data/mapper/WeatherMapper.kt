@@ -6,9 +6,8 @@ import com.example.weatherapp.data.remote.dto.WeatherResponseDto
 fun WeatherResponseDto.toWeatherEntity(): WeatherEntity {
     return WeatherEntity(
         id = 1,
-        time = this.daily.time,
-        weatherCode = this.daily.weatherCode,
-        temperature2mMax = this.daily.temperature2mMax,
-        temperature2mMin = this.daily.temperature2mMin
+        time = this.hourly.time,
+        weatherCode = this.hourly.weatherCode,
+        temperature2m = this.hourly.temperature2m
     )
 }
