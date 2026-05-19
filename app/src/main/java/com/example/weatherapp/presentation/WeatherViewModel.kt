@@ -2,6 +2,7 @@ package com.example.weatherapp.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.weatherapp.data.location.LocationTracker
 import com.example.weatherapp.data.repository.WeatherRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -11,7 +12,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class WeatherViewModel @Inject constructor(
-    private val repository: WeatherRepository
+    private val repository: WeatherRepository,
+    private val locationTracker: LocationTracker
 ) : ViewModel() {
 
     val weatherState = repository.weatherFlow.stateIn(
@@ -20,13 +22,14 @@ class WeatherViewModel @Inject constructor(
         initialValue = null
     )
 
-    init {
-        fetchWeather()
-    }
-
-    fun fetchWeather() {
+    fun loadWeatherForCurrentLocation() {
         viewModelScope.launch {
-            repository.fetchWeather()
+            val location = locationTracker.getCurrentLocation()
+            if (location != null) {
+                repository.fetchWeather(latitude = location.latitude, longitude = location.longitude)
+            } else {
+                repository.fetchWeather()
+            }
         }
     }
 }
