@@ -1,12 +1,22 @@
 package com.example.weatherapp.presentation
 
 import com.example.weatherapp.data.local.entity.WeatherEntity
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 enum class DayTab { TODAY, TOMORROW, WEEK }
 
 data class HourlyWeatherUi(
     val timeString: String,
     val temperature: Double,
+    val emoji: String
+)
+
+data class DailyWeatherUi(
+    val dateString: String,
+    val minTemp: Double,
+    val maxTemp: Double,
     val emoji: String
 )
 
@@ -52,4 +62,30 @@ fun WeatherEntity.getFilteredWeather(isDayMode: Boolean, tab: DayTab): List<Hour
         }
     }
     return result
+}
+
+fun WeatherEntity.getWeeklyWeather(): List<DailyWeatherUi> {
+    val dailyList = mutableListOf<DailyWeatherUi>()
+
+    for (dayIndex in 0 until 7) {
+        val start = dayIndex * 24
+        if (start >= time.size) break
+        val end = minOf(start + 23, time.size - 1)
+
+        val dayTemps = temperature2m.subList(start, end + 1)
+        val minT = dayTemps.minOrNull() ?: 0.0
+        val maxT = dayTemps.maxOrNull() ?: 0.0
+
+        val noonIndex = start + 12
+        val codeIndex = if (noonIndex < time.size) noonIndex else start
+        val emoji = getWeatherEmoji(weatherCode[codeIndex])
+
+        val rawDate = time[start].substring(0, 10)
+        val parsedDate = LocalDate.parse(rawDate)
+        val formatter = DateTimeFormatter.ofPattern("d MMMM", Locale("ru"))
+        val dateStr = parsedDate.format(formatter)
+
+        dailyList.add(DailyWeatherUi(dateStr, minT, maxT, emoji))
+    }
+    return dailyList
 }
