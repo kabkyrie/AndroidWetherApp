@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -91,39 +92,73 @@ fun WeatherScreen(viewModel: WeatherViewModel = hiltViewModel()) {
                     ) { Text("Ночь", fontWeight = FontWeight.Medium) }
                 }
 
-                Spacer(modifier = Modifier.weight(1f))
-
-                val filteredList = state!!.getFilteredWeather(isDayMode, selectedTab)
-
-                Card(
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = surfaceColor),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(modifier = Modifier.padding(vertical = 24.dp)) {
-                        HorizontalDivider(
-                            modifier = Modifier.fillMaxWidth().align(Alignment.Center),
-                            color = textColor.copy(alpha = 0.1f),
-                            thickness = 2.dp
-                        )
-
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 24.dp),
-                            horizontalArrangement = Arrangement.spacedBy(32.dp)
+                    if (selectedTab == DayTab.WEEK) {
+                        val weeklyData = state!!.getWeeklyWeather()
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            items(filteredList) { item ->
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    modifier = Modifier.background(surfaceColor)
+                            items(weeklyData) { day ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(surfaceColor, RoundedCornerShape(16.dp))
+                                        .padding(16.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(text = item.emoji, fontSize = 24.sp)
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    Text(text = "${item.temperature.toInt()}°C", color = textColor, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                                    Spacer(modifier = Modifier.height(24.dp))
-                                    Text(text = item.timeString, color = textColor, fontSize = 14.sp)
+                                    Text(text = day.dateString, color = textColor, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(text = day.emoji, fontSize = 24.sp)
+                                        Spacer(modifier = Modifier.width(16.dp))
+                                        Text(text = "${day.minTemp.toInt()}° ... ${day.maxTemp.toInt()}°", color = textColor, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        val filteredList = state!!.getFilteredWeather(isDayMode, selectedTab)
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            shape = RoundedCornerShape(24.dp),
+                            colors = CardDefaults.cardColors(containerColor = surfaceColor),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                        ) {
+                            Box(modifier = Modifier.padding(vertical = 24.dp)) {
+                                HorizontalDivider(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .align(Alignment.Center),
+                                    color = textColor.copy(alpha = 0.1f),
+                                    thickness = 2.dp
+                                )
+
+                                LazyRow(
+                                    contentPadding = PaddingValues(horizontal = 24.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(32.dp)
+                                ) {
+                                    items(filteredList) { item ->
+                                        Column(
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            modifier = Modifier.background(surfaceColor)
+                                        ) {
+                                            Text(text = item.emoji, fontSize = 24.sp)
+                                            Spacer(modifier = Modifier.height(8.dp))
+                                            Text(text = "${item.temperature.toInt()}°C", color = textColor, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                            Spacer(modifier = Modifier.height(24.dp))
+                                            Text(text = item.timeString, color = textColor, fontSize = 14.sp)
+                                        }
+                                    }
                                 }
                             }
                         }
